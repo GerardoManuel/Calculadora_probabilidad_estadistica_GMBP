@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff8ef"><title>Probabilidad — laboratorio</title>
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><a class="brand" href="/"><span class="brand-mark">%</span><span>Calculadora</span></span></a><span class="local-tag"><i></i> Motor Python local</span></header>
+    <main>
+      <section class="intro"><div class="eyebrow">MOCA · UAEM &nbsp; / &nbsp; PROBABILIDAD Y ESTADÍSTICA</div><h1>Calculadora de distribuciones</h1><p>Elige una distribución, ajusta sus parámetros y visualiza los resultados</p></section>
+      <section class="workspace">
+        <aside class="panel controls">
+          <div class="section-title"><span class="step">01</span><h2>Configura</h2></div>
+          <label for="distribution">Tema o distribución</label>
+          <select id="distribution">
+            <optgroup label="Distribuciones discretas"><option value="binomial">Binomial</option><option value="binomial_negativa">Binomial negativa</option><option value="geometrica">Geométrica</option><option value="poisson">Poisson</option><option value="hipergeometrica">Hipergeométrica</option><option value="uniforme_discreta">Uniforme discreta</option><option value="discreta_general">Discreta general (tabla x, p(x))</option></optgroup>
+            <optgroup label="Distribuciones continuas"><option value="normal">Normal (z y percentiles)</option><option value="uniforme">Uniforme continua</option><option value="exponencial">Exponencial</option><option value="continua_general">Continua general (tabla x, f(x))</option></optgroup>
+            <optgroup label="Aproximación y estadística"><option value="aproximacion_binomial">Aproximación normal a binomial</option><option value="proceso_poisson">Proceso Poisson y tiempos exponenciales</option><option value="descriptiva">Estadística descriptiva y cuantiles</option></optgroup>
+          </select>
+          <div id="parameters" class="fields"></div>
+          <section id="formula-panel" aria-live="polite" style="margin-top:16px;padding:14px 14px 12px;border:1px solid #eee4d8;border-radius:10px;background:#fff8f0;">
+            <h3 style="margin:0 0 8px;font-size:12px;color:#8d5538;">Fórmulas de esta opción</h3>
+            <pre id="formula-definition" style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.65 'DM Mono',Consolas,monospace;color:#51443b;"></pre>
+          </section>
+          <div class="divider"></div>
+          <div class="section-title small"><span class="step">02</span><h2 id="event-title">Probabilidad</h2></div>
+          <div id="event-controls">
+            <label for="event">Calcular</label>
+            <select id="event"><option value="igual">P(X = a)</option><option value="menor">P(X ≤ a)</option><option value="mayor">P(X ≥ a)</option><option value="intervalo">P(a ≤ X ≤ b)</option><option value="tipificar">Tipificar x → z</option><option value="percentil">Calcular percentil</option></select>
+            <div class="event-fields"><label><span id="a-label">a</span><input id="a" type="number" value="2" step="any"></label><label id="b-wrap" class="hidden"><span>b</span><input id="b" type="number" value="4" step="any"></label></div>
+          </div>
+          <button id="calculate" class="button"><span>Calcular y graficar</span></button>
+          <p class="footnote">Cálculos hechos con las funciones del script calculadora_probabilidad en python.</p>
+        </aside>
+        <section class="panel results" aria-live="polite">
+          <div class="result-head"><div class="section-title"><span class="step">03</span><h2>Resultado</h2></div><span id="dist-badge" class="badge">BINOMIAL</span></div>
+          <div id="error" class="error hidden"></div>
+          <div id="empty" class="empty"><div class="empty-icon">o</div><h3>Tu gráfica aparecerá aquí</h3><p>Modifica los parámetros y calcula para observar la distribución.</p></div>
+          <div id="result-content" class="hidden">
+          <div id="probability-card" class="probability-card"><div><span class="result-caption">PROBABILIDAD DEL EVENTO</span><div id="probability" class="probability">—</div><div id="formula" class="formula">—</div></div><span class="spark">✳</span></div>
+            <div id="descriptive-extra" class="stats extra-stats hidden"><div><span>Mediana</span><b id="median">—</b></div><div><span>Moda(s)</span><b id="modes">—</b></div><div><span>Asimetría</span><b id="skewness">—</b></div><div><span>Curtosis en exceso</span><b id="kurtosis">—</b></div></div>
+            <div id="quantile-summary" class="quantile-summary hidden"></div>
+            <div id="relation-info" class="relation-info hidden"></div>
+            <div class="stats"><div><span>Media</span><b id="mean">—</b></div><div><span>Varianza</span><b id="variance">—</b></div><div><span>Desv. estándar</span><b id="sd">—</b></div></div>
+            <div class="chart-title"><div><h3 id="chart-title">Función de probabilidad</h3><p id="chart-subtitle">Distribución de masa</p></div><div class="chart-actions"><button id="related-toggle" class="text-button hidden">Ver tiempos exponenciales</button><span class="legend"><i class="legend-dot"></i> f(x)</span></div></div>
+            <div class="chart-wrap"><canvas id="chart" aria-label="Gráfica de la función de probabilidad"></canvas></div>
+            <div class="chart-title cdf-heading"><div><h3>Función acumulativa</h3><p>F(x) = P(X ≤ x)</p></div><span class="legend"><i class="legend-line"></i> F(x)</span></div>
+            <div class="chart-wrap cdf-wrap"><canvas id="cdf-chart" aria-label="Gráfica de la función acumulativa"></canvas></div>
+            <div class="table-head"><h3>Valores de la distribución</h3><button id="toggle-table" class="text-button">Ver tabla ↓</button></div>
+            <div id="table-wrap" class="table-wrap hidden"><table><thead><tr><th>x</th><th id="mass-header">P(X=x)</th><th>F(x)</th></tr></thead><tbody id="table-body"></tbody></table></div>
+          </div>
+        </section>
+      </section>
+      <footer><span>Profesora: Dra. Elizabeth Santiago del Ángel</span><span>Alumno: Lic. Gerardo Manuel Bustos Preciado</span></footer>
+    </main>
+  </div>
+  <script src="app.js?v=3"></script>
+  <script>
+    // Convierte solo las listas de la distribución discreta general a campos de texto.
+    (() => {
+      const parameters = document.getElementById('parameters');
+      if (!parameters) return;
+
+      const convertCommaFields = () => {
+        const tipo = document.getElementById('distribution')?.value;
+        const keys = tipo === 'discreta_general' ? ['xs', 'ps']
+          : tipo === 'continua_general' ? ['xs', 'fs'] : [];
+        keys.forEach((key) => {
+          const input = document.getElementById(`p-${key}`);
+          if (!input || input.tagName === 'TEXTAREA') return;
+          const textarea = document.createElement('textarea');
+          textarea.id = input.id;
+          textarea.rows = 2;
+          textarea.required = input.required;
+          textarea.value = input.value || input.getAttribute('value') || '';
+          textarea.style.minHeight = '62px';
+          textarea.style.padding = '10px 12px';
+          textarea.style.resize = 'vertical';
+          input.replaceWith(textarea);
+        });
+      };
+
+      new MutationObserver(convertCommaFields).observe(parameters, {
+        childList: true,
+        subtree: true
+      });
+      convertCommaFields();
+    })();
+  </script>
+  <script>
+    (() => {
+      const formulas = {
+        binomial: 'PMF: P(X=k) = C(n,k) p^k (1−p)^(n−k)\nMedia: μ=np · Varianza: σ²=np(1−p)',
+        binomial_negativa: 'P(X=k) = C(k+r−1,r−1) p^r (1−p)^k\nX cuenta fracasos antes del éxito r.\nMedia: r(1−p)/p · Varianza: r(1−p)/p²',
+        geometrica: 'P(X=k) = (1−p)^(k−1) p\nX cuenta ensayos hasta el primer éxito.\nMedia: 1/p · Varianza: (1−p)/p²',
+        poisson: 'P(X=k) = e^(−λ) λ^k / k!\nMedia: μ=λ · Varianza: σ²=λ',
+        hipergeometrica: 'P(X=k) = C(M,k) C(N−M,n−k) / C(N,n)\nMedia: nM/N\nVarianza: n(M/N)(1−M/N)(N−n)/(N−1)',
+        uniforme_discreta: 'P(X=k) = 1/(b−a+1), para k=a,…,b\nMedia: (a+b)/2 · Varianza: ((b−a+1)²−1)/12',
+        discreta_general: 'PMF: P(X=xᵢ)=pᵢ\nFDA: F(x)=Σ pᵢ para xᵢ≤x\nMedia: Σxᵢpᵢ · Varianza: Σ(xᵢ−μ)²pᵢ',
+        normal: 'f(x)=e^(−(x−μ)²/(2σ²))/(σ√(2π))\nF(x)=Φ((x−μ)/σ) · z=(x−μ)/σ\nPercentil: x=μ+σzₚ',
+        uniforme: 'f(x)=1/(b−a), a≤x≤b\nF(x)=0 (x<a); (x−a)/(b−a) (a≤x≤b); 1 (x>b)\nMedia: (a+b)/2 · Varianza: (b−a)²/12',
+        exponencial: 'f(x)=λe^(−λx), x≥0\nF(x)=1−e^(−λx)\nMedia: 1/λ · Varianza: 1/λ²',
+        continua_general: 'La densidad se aproxima con los puntos ingresados.\nÁrea: regla trapezoidal; f se normaliza por el área.\nF(x)=∫₋∞ˣ f(t)dt (aproximada numéricamente).',
+        aproximacion_binomial: 'X≈N(μ=np, σ²=np(1−p))\nCorrección de continuidad: P(X≤k)≈Φ((k+0.5−μ)/σ)',
+        proceso_poisson: 'N(t)~Poisson(λt): P(N(t)=k)=e^(−λt)(λt)^k/k!\nTiempo entre eventos T~Exp(λ): P(T>t)=e^(−λt)\nMedia de N(t): λt',
+        descriptiva: 'Media: x̄=Σxᵢ/n · Varianza: Σ(xᵢ−x̄)²/n\nAsimetría: m₃/s³ · Curtosis en exceso: m₄/s⁴−3\nCuantil: interpolación lineal en la posición p(n−1)'
+      };
+      const eventFormulas = {
+        igual: 'Evento: P(X=a).',
+        menor: 'Evento: P(X≤a)=F(a).',
+        mayor: 'Evento: P(X≥a)=1−F(a⁻) para discreta; 1−F(a) para continua.',
+        intervalo: 'Evento: P(a≤X≤b)=Σ p(x) en el intervalo (discreta); F(b)−F(a) (continua).',
+        tipificar: 'Tipificación: z=(x−μ)/σ.',
+        percentil: 'Percentil: busca x tal que Φ((x−μ)/σ)=p.'
+      };
+      const updateFormula = () => {
+        const tipo=document.getElementById('distribution')?.value;
+        const evento=document.getElementById('event')?.value;
+        const target=document.getElementById('formula-definition');
+        if(!target||!tipo)return;
+        let extra='';
+        if(tipo==='descriptiva') extra='';
+        else if(tipo==='aproximacion_binomial') {
+          const approx={igual:'P(X=k)≈Φ((k+0.5−μ)/σ)−Φ((k−0.5−μ)/σ).',menor:'P(X≤k)≈Φ((k+0.5−μ)/σ).',mayor:'P(X≥k)≈1−Φ((k−0.5−μ)/σ).',intervalo:'P(a≤X≤b)≈Φ((b+0.5−μ)/σ)−Φ((a−0.5−μ)/σ).'};
+          extra=approx[evento]||'';
+        } else if(tipo==='normal'&&evento==='percentil') extra=eventFormulas.percentil;
+        else if(tipo==='normal'&&evento==='tipificar') extra=eventFormulas.tipificar;
+        else extra=eventFormulas[evento]||'';
+        target.textContent=[formulas[tipo]||'',extra].filter(Boolean).join('\n\n');
+      };
+      document.getElementById('distribution')?.addEventListener('change',updateFormula);
+      document.getElementById('event')?.addEventListener('change',updateFormula);
+      updateFormula();
+    })();
+  </script>
+</body>
+</html>
